@@ -1,0 +1,31 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+pubspec.lock
+
+# Android — regenerated via `flutter create --platforms=android .`
+# (see .github/workflows/build.yml)
+android/
+
+# iOS/macOS — regenerated via `flutter create --platforms=ios,macos .`
+ios/
+macos/
+
+# Web/Windows/Linux — regenerated similarly if you build for these targets
+web/
+windows/
+linux/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

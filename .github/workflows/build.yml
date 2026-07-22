@@ -1,0 +1,89 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  JAVA_VERSION: '17'
+
+jobs:
+  build:
+    name: Build Glass Photos APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # liquid_glass_widgets requires meta ^1.18.0, which isn't bundled
+          # until a later Flutter stable release than 3.41.0 — track
+          # 'stable' rather than pinning a version.
+          channel: 'stable'
+          cache: true
+
+      - name: Flutter doctor
+        run: flutter doctor -v
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Ensure Android platform folder exists
+        run: |
+          if [ ! -f "android/app/build.gradle" ]; then
+            echo "android/ missing — regenerating platform folder"
+            flutter create --platforms=android --org com.wsa.glassphotos .
+          else
+            echo "android/ already present, skipping flutter create"
+          fi
+
+      - name: Analyze (non-blocking)
+        run: flutter analyze --no-fatal-infos || true
+
+      - name: Build release APK
+        run: flutter build apk --release --split-per-abi
+
+      - name: Rename APKs
+        working-directory: build/app/outputs/flutter-apk
+        run: |
+          for f in app-*-release.apk; do
+            abi=$(echo "$f" | sed -E 's/app-(.*)-release\.apk/\1/')
+            mv "$f" "glass-photos-${abi}.apk"
+          done
+          ls -la
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: glass-photos-apks
+          path: build/app/outputs/flutter-apk/glass-photos-*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Attach APKs to release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: glass-photos-apks
+          path: dist
+
+      - name: Create/Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true

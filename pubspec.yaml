@@ -1,0 +1,30 @@
+name: glass_photos
+description: A Google Photos-style gallery app built with liquid_glass_widgets.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  liquid_glass_widgets: ^0.22.1
+  cupertino_icons: ^1.0.8
+
+  # Real device photo library access + full-image caching.
+  # (App runs fine without granting permission — falls back to bundled demo assets.)
+  photo_manager: ^3.6.4
+  cached_network_image: ^3.4.1
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/photos/
