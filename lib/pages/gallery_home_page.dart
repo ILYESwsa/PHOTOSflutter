@@ -91,7 +91,8 @@ class _GalleryHomePageState extends State<GalleryHomePage> {
 
     return GlassScaffold(
       background: GalleryBackground(assetPath: coverPhoto),
-      statusBarStyle: GlassStatusBarStyle.light,
+      statusBarStyle: GlassStatusBarStyle.auto,
+      contentAwareBrightness: true,
       appBar: GlassAppBar(
         title: Text(
           _selecting ? '${_selectedIds.length} Selected' : 'Photos',
@@ -145,6 +146,7 @@ class _GalleryHomePageState extends State<GalleryHomePage> {
                 GlassTab(icon: Icon(CupertinoIcons.square_stack_fill), label: 'Albums'),
                 GlassTab(icon: Icon(CupertinoIcons.heart_fill), label: 'Favorites'),
               ],
+              adaptiveBrightness: true,
             ),
       body: CustomScrollView(
         slivers: [
@@ -159,6 +161,7 @@ class _GalleryHomePageState extends State<GalleryHomePage> {
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
+                    shadows: [Shadow(blurRadius: 8, color: Colors.black87)],
                   ),
                 ),
               ),

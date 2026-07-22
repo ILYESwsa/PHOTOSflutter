@@ -1,13 +1,12 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
-/// A dimmed, blurred backdrop image.
+/// The backdrop that glass surfaces sample and refract against.
 ///
-/// `GlassScaffold`/`GlassPage` refract and sample whatever sits behind them,
-/// so glass surfaces need *something* with texture/contrast to read against.
-/// A near-black scrim keeps photo thumbnails readable in the grid while still
-/// giving the glass bars something to pick up tonally.
+/// Important: this must stay **sharp and high-contrast** — `GlassScaffold`
+/// and other glass widgets do their own blur/tint/refraction internally.
+/// Pre-blurring or pre-darkening the background here removes the exact
+/// texture and contrast the shader needs, and the glass effect becomes
+/// invisible (this was the bug in the previous version of this widget).
 class GalleryBackground extends StatelessWidget {
   const GalleryBackground({super.key, this.assetPath});
 
@@ -15,25 +14,22 @@ class GalleryBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (assetPath != null)
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: Image.asset(
-              assetPath!,
-              fit: BoxFit.cover,
-              color: Colors.black.withValues(alpha: 0.35),
-              colorBlendMode: BlendMode.darken,
-            ),
-          )
-        else
-          Container(color: Colors.black),
-        // Base scrim so text/glass content always has contrast, even over
-        // a bright photo.
-        Container(color: Colors.black.withValues(alpha: 0.45)),
-      ],
+    if (assetPath == null) {
+      // Fallback gradient still needs contrast/variation — a flat color
+      // gives glass nothing to refract.
+      return const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1C1C2E), Color(0xFF3A2E5C), Color(0xFF17324D)],
+          ),
+        ),
+      );
+    }
+    return Image.asset(
+      assetPath!,
+      fit: BoxFit.cover,
     );
   }
 }

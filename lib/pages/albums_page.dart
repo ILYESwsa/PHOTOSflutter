@@ -14,7 +14,7 @@ class AlbumsPage extends StatelessWidget {
 
     return GlassScaffold(
       background: GalleryBackground(assetPath: albums.first.coverAssetPath),
-      statusBarStyle: GlassStatusBarStyle.light,
+      statusBarStyle: GlassStatusBarStyle.auto,
       appBar: GlassAppBar(
         title: const Text(
           'Albums',
